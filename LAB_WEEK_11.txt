@@ -1,0 +1,53 @@
+ASSIGNMENT
+Answer these questions based on Part 3 of the tutorial:
+1. When a user takes a picture, that picture is stored in a path based on the given
+URI. In which part of the code handles this? (Copy that part of the code as the
+answer)
+2. In your FileInfo.kt, there are 5 attributes. On the first attribute, what does the URI
+refer to? And on the fourth attribute, what does relativePath refer to?
+3. [Bonus] Explain the chronological order from when a user takes a picture until
+the file is stored in the MediaStore.
+
+Nama : Ananda Christopher Gunawan
+NIM : 00000084262
+Jawaban 
+
+1. Kode yang meng handle kreasi dari file path dan generasi dari URL ada di ProviderFileManager.kt menggunakan fungsi fun generatePhotoUrl
+Kodenya seperti ini : 
+fun generatePhotoUri(time: Long): FileInfo {
+val name = "img_$time.jpg"
+// Get the file object
+// The file will be stored in the folder defined in
+file_provider_paths.xml
+val file = File(
+context.getExternalFilesDir(fileHelper.getPicturesFolder()),
+name
+)
+return FileInfo(
+fileHelper.getUriFromFile(file),
+file,
+name,
+fileHelper.getPicturesFolder(),
+"image/jpeg"
+)
+}
+
+2. Atribut pertama adalah URL yang refer kepada Content URL yang ada pada FileProvider.kt. Berfungsi sebagai keamanan dan identifier sementara yang memberi aplikasi kamera perizinan sementara untuk menulis file image ke data di storage aplikasi tanpa memberi tau file pathnya
+
+Atribut keempat berupa relativePath yang berfungsi untuk refer kepada direktori nama folder yang diisi oleh storage dari MediaStore dimana Gambar di simpan. Membantu mediaStore mengetahui dimana direktori masing masing file.
+
+ 3. Interaksi Pengguna (User Action) :Pengguna menekan tombol "Photo" pada tampilan aplikasi (MainActivity).
+
+Pembuatan File & URI Sementara Aplikasi menjalankan fungsi generatePhotoUri. Di sini, aplikasi membuat sebuah file kosong di penyimpanan privat aplikasi dan menghasilkan sebuah URI (alamat file) sementara menggunakan FileProvider. URI ini berfungsi sebagai "wadah" sementara untuk menampung foto yang akan diambil .
+
+
+Membuka Kamera (Launch Camera) Aplikasi memerintahkan Android untuk membuka aplikasi Kamera (takePictureLauncher.launch) sambil menyerahkan URI tadi. Ini memberikan izin kepada aplikasi kamera untuk menulis hasil foto ke dalam wadah sementara tersebut.
+
+Pengambilan Gambar (Capture) Pengguna memotret gambar. Aplikasi kamera menyimpan data foto fisik ke dalam URI sementara yang telah disiapkan di langkah ke-2.
+
+Menerima Hasil (Callback) Setelah kamera ditutup, aplikasi utama menerima sinyal bahwa foto berhasil diambil melalui registerForActivityResult. Kode kemudian langsung memanggil fungsi providerFileManager.insertImageToStore untuk memproses penyimpanan permanen .
+
+Pendaftaran ke MediaStore Fungsi insertImageToStore menyiapkan metadata (nama file, tipe mime) dan mendaftarkannya ke MediaStore (sistem galeri publik Android) menggunakan contentResolver.insert. Langkah ini menghasilkan lokasi (URI) baru yang permanen di penyimpanan publik .
+
+
+Penyalinan Data (Copy Data) Terakhir, aplikasi menyalin data gambar yang sesungguhnya dari file sementara (menggunakan InputStream) ke lokasi baru di MediaStore (menggunakan OutputStream) dengan perintah IOUtils.copy. Foto kini resmi tersimpan di Galeri dan dapat diakses aplikasi lain .
